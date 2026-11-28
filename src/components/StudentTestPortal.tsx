@@ -371,7 +371,7 @@ export const StudentTestPortal: React.FC<StudentTestPortalProps> = ({ school, on
                         {cleanQ}
                       </ReactMarkdown>
                     </div>
-                    {q.svg && (
+                    {q.svg && q.svg.trim().startsWith('<svg') && q.svg.trim().endsWith('</svg>') && (
                       <div className="flex justify-center my-4" dangerouslySetInnerHTML={{ __html: q.svg }} />
                     )}
                   </div>

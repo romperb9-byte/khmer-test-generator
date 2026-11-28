@@ -141,6 +141,46 @@ async function generateWithAutoFlashModel(
   }
 }
 
+const COPY_RESPONSE_SCHEMA = {
+  type: Type.OBJECT,
+  properties: {
+    title: { type: Type.STRING },
+    questions: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          id: { type: Type.STRING },
+          type: { type: Type.STRING, enum: Object.values(QuestionType) },
+          difficulty: { type: Type.STRING, enum: Object.values(Difficulty) },
+          question: { type: Type.STRING },
+          options: { type: Type.ARRAY, items: { type: Type.STRING } },
+          matchingPairs: {
+            type: Type.ARRAY,
+            items: {
+              type: Type.OBJECT,
+              properties: {
+                left: { type: Type.STRING },
+                right: { type: Type.STRING }
+              }
+            },
+            maxItems: 8
+          },
+          distractors: { type: Type.ARRAY, items: { type: Type.STRING }, maxItems: 4 },
+          answer: { type: Type.STRING },
+          explanation: { type: Type.STRING },
+          svg: {
+            type: Type.STRING,
+            description: "ONLY if the source question contains a visible geometric figure, line, points, angle, graph, or diagram: output a clean, compact <svg viewBox='0 0 220 180' width='220' height='180' xmlns='http://www.w3.org/2000/svg'>...</svg> recreating it faithfully with labels. Otherwise omit."
+          }
+        },
+        required: ["id", "type", "difficulty", "question", "answer"]
+      }
+    }
+  },
+  required: ["title", "questions"]
+};
+
 const RESPONSE_SCHEMA = {
   type: Type.OBJECT,
   properties: {
@@ -278,7 +318,7 @@ export async function generateTest(options: TestGeneratorOptions): Promise<Gener
     6. Math & Science Formula Formatting (LaTeX):
        - Use proper LaTeX ($...$ or $$...$$) for fractions (\\frac{a}{b}), exponents (x^{2}), square roots (\\sqrt{x}), and chemistry/physics/biology formulas (wrapped in parentheses when inline, e.g. ($H_{2}O$), ($F = m \\cdot a$)).
        - Do NOT wrap plain standalone numbers (like 5, 12) in $...$.
-    7. Do NOT generate raw SVG or HTML strings.
+    7. Diagrams / Geometric Figures: If a question in the source PDF/image has a visible geometric figure, line, points, angle, shape, graph, or diagram, recreate it faithfully in the 'svg' field using clean <svg viewBox="0 0 220 180" width="220" height="180" xmlns="http://www.w3.org/2000/svg">...</svg> markup (with stroke="#1e293b", stroke-width="2", and exact point/angle/measurement labels like A, B, C, 90°). If a question has NO figure, omit 'svg'. NEVER output descriptive prose inside 'svg'.
     8. Output MUST be in the specified JSON format.
 
     Source Exam Material:
@@ -351,8 +391,8 @@ export async function generateTest(options: TestGeneratorOptions): Promise<Gener
   const response = await generateWithAutoFlashModel(
     resolvedKey,
     contents,
-    RESPONSE_SCHEMA as any,
-    0.7
+    (mode === 'copy' ? COPY_RESPONSE_SCHEMA : RESPONSE_SCHEMA) as any,
+    mode === 'copy' ? 0.3 : 0.7
   );
 
   if (!response.text) {
@@ -362,12 +402,19 @@ export async function generateTest(options: TestGeneratorOptions): Promise<Gener
   try {
     const result = JSON.parse(response.text);
     const questions = Array.isArray(result.questions)
-      ? result.questions.map((q: Question) => ({
-          ...q,
-          allowImageUpload:
-            (q.type === QuestionType.SHORT_ANSWER || q.type === QuestionType.LONG_ANSWER) &&
-            Boolean(allowImageUpload?.[q.type]),
-        }))
+      ? result.questions.map((q: Question) => {
+          const cleanSvg =
+            typeof q.svg === 'string' && q.svg.trim().startsWith('<svg') && q.svg.trim().endsWith('</svg>')
+              ? q.svg.trim()
+              : undefined;
+          return {
+            ...q,
+            svg: cleanSvg,
+            allowImageUpload:
+              (q.type === QuestionType.SHORT_ANSWER || q.type === QuestionType.LONG_ANSWER) &&
+              Boolean(allowImageUpload?.[q.type]),
+          };
+        })
       : [];
     return {
       ...result,

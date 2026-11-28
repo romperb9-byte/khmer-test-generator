@@ -42,6 +42,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onEnterSchool }) => {
   const [apiKey, setApiKey] = useState(() => getStoredGeminiApiKey());
   const [showApiKey, setShowApiKey] = useState(false);
   const [apiKeySaved, setApiKeySaved] = useState(false);
+  const [showApiKeyModal, setShowApiKeyModal] = useState(false);
 
   // School Access Code Modal
   const [selectedSchool, setSelectedSchool] = useState<School | null>(null);
@@ -209,78 +210,28 @@ export const HomePage: React.FC<HomePageProps> = ({ onEnterSchool }) => {
           </div>
         </div>
 
-        <button
-          onClick={() => setShowAdminModal(true)}
-          className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs md:text-sm font-bold shadow-md shadow-blue-500/20 transition-all active:scale-95 cursor-pointer"
-        >
-          <ShieldCheck className="w-4 h-4" />
-          <span>Admin</span>
-        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            onClick={() => setShowApiKeyModal(true)}
+            className="flex items-center gap-2 px-3.5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white border border-white/10 rounded-xl text-xs md:text-sm font-bold transition-all active:scale-95 cursor-pointer"
+            title="បញ្ចូល Gemini API Key (Free)"
+          >
+            <KeyRound className="w-4 h-4 text-amber-400" />
+            <span className="hidden sm:inline">API Key</span>
+            <span className={`w-2 h-2 rounded-full ${apiKey.trim() ? 'bg-emerald-400' : 'bg-amber-400'}`} />
+          </button>
+          <button
+            onClick={() => setShowAdminModal(true)}
+            className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs md:text-sm font-bold shadow-md shadow-blue-500/20 transition-all active:scale-95 cursor-pointer"
+          >
+            <ShieldCheck className="w-4 h-4" />
+            <span>Admin</span>
+          </button>
+        </div>
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-6 py-10 space-y-8">
-        {/* Hero + Free Gemini API Key Bar */}
-        <div className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-slate-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-2 max-w-xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>ទំព័រដើម (Home Page)</span>
-            </div>
-            <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900">
-              ជ្រើសរើសសាលារៀនរបស់អ្នក
-            </h2>
-            <p className="text-sm text-slate-500 leading-relaxed">
-              ចុចលើកាតសាលារៀន ហើយបញ្ចូលលេខកូដសាលាដែល Admin បានផ្ដល់ឱ្យ ដើម្បីចូលទៅកាន់កម្មវិធីសម្រាប់ គ្រូបង្រៀន នាយក/លេខា និងសិស្សានុសិស្ស។
-            </p>
-          </div>
-
-          {/* Free Gemini API Key Input */}
-          <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 w-full lg:w-[400px] space-y-2.5">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                <KeyRound className="w-3.5 h-3.5 text-blue-600" />
-                <span>Gemini API Key (Free)</span>
-              </label>
-              <a
-                href="https://aistudio.google.com/apikey"
-                target="_blank"
-                rel="noreferrer"
-                className="text-[11px] font-bold text-blue-600 hover:underline"
-              >
-                យក Key ឥតគិតថ្លៃ ↗
-              </a>
-            </div>
-            <div className="flex gap-2">
-              <div className="relative flex-1">
-                <input
-                  type={showApiKey ? 'text' : 'password'}
-                  value={apiKey}
-                  onChange={(e) => setApiKey(e.target.value)}
-                  placeholder="បញ្ចូល AIza... របស់អ្នក"
-                  className="w-full pl-3 pr-9 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowApiKey(!showApiKey)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                >
-                  {showApiKey ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                </button>
-              </div>
-              <button
-                type="button"
-                onClick={handleSaveApiKey}
-                className="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition-all shrink-0 cursor-pointer"
-              >
-                {apiKeySaved ? 'បានរក្សាទុក!' : 'រក្សាទុក'}
-              </button>
-            </div>
-            <p className="text-[10px] text-slate-400">
-              API Key ត្រូវបានរក្សាទុកក្នុង Browser របស់អ្នកផ្ទាល់ សម្រាប់ឱ្យ AI បង្កើតវិញ្ញាសា។
-            </p>
-          </div>
-        </div>
+      <main className="flex-1 max-w-6xl w-full mx-auto px-6 py-6 md:py-8 space-y-6">
 
         {error && (
           <div className="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-2xl flex items-center gap-3 text-sm font-semibold">
@@ -373,6 +324,97 @@ export const HomePage: React.FC<HomePageProps> = ({ onEnterSchool }) => {
           </div>
         )}
       </main>
+
+      {/* Gemini API Key Modal */}
+      <AnimatePresence>
+        {showApiKeyModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+          >
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              className="bg-white rounded-3xl max-w-md w-full p-7 shadow-2xl space-y-5"
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-amber-100 text-amber-600 rounded-xl flex items-center justify-center">
+                    <KeyRound className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="font-extrabold text-slate-900">Gemini API Key (Free)</h3>
+                    <p className="text-xs text-slate-500">សម្រាប់ឱ្យ AI បង្កើត និងចម្លងវិញ្ញាសា</p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setShowApiKeyModal(false)}
+                  className="p-2 hover:bg-slate-100 rounded-xl text-slate-400 cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-bold text-slate-700">បញ្ចូល API Key របស់អ្នក</label>
+                  <a
+                    href="https://aistudio.google.com/apikey"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-xs font-bold text-blue-600 hover:underline"
+                  >
+                    យក Key ឥតគិតថ្លៃ ↗
+                  </a>
+                </div>
+                <div className="relative">
+                  <input
+                    type={showApiKey ? 'text' : 'password'}
+                    autoFocus
+                    value={apiKey}
+                    onChange={(e) => setApiKey(e.target.value)}
+                    placeholder="បញ្ចូល AIza... របស់អ្នក"
+                    className="w-full pl-4 pr-10 py-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowApiKey(!showApiKey)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                  >
+                    {showApiKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+                <p className="text-[11px] text-slate-400">
+                  API Key ត្រូវបានរក្សាទុកក្នុង Browser របស់អ្នកផ្ទាល់។
+                </p>
+              </div>
+
+              <div className="flex gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setShowApiKeyModal(false)}
+                  className="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold rounded-xl cursor-pointer"
+                >
+                  បិទ
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleSaveApiKey();
+                    setTimeout(() => setShowApiKeyModal(false), 600);
+                  }}
+                  className="flex-1 py-3 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl shadow-md shadow-blue-500/20 cursor-pointer"
+                >
+                  {apiKeySaved ? 'បានរក្សាទុក!' : 'រក្សាទុក'}
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* School Access Code Modal */}
       <AnimatePresence>
